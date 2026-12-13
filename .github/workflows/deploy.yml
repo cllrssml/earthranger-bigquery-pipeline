@@ -7,6 +7,10 @@ on:
         description: "Type 'deploy' to confirm"
         required: true
 
+permissions:
+  contents: read
+  id-token: write
+
 env:
   PROJECT_ID: ${{ secrets.PROJECT_ID }}
   JOB: er-pipeline-v7-job
@@ -23,7 +27,9 @@ jobs:
       - id: auth
         uses: google-github-actions/auth@v2
         with:
-          credentials_json: ${{ secrets.GCP_SA_KEY }}
+          # Keyless (Workload Identity Federation, 13 Dec 2026). Identifiers live in repo secrets: this repo is public.
+          workload_identity_provider: ${{ secrets.WIF_PROVIDER }}
+          service_account: ${{ secrets.WIF_SERVICE_ACCOUNT }}
 
       - uses: google-github-actions/setup-gcloud@v2
 
